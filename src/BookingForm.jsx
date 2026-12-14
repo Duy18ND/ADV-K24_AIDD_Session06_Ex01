@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {formatDateVN} from './utils/date.js';
 
 const empty = {roomId: '1', owner: 'Nam', title: '', date: '2026-12-16', startTime: '09:00', endTime: '10:00'};
@@ -10,6 +10,7 @@ export default function BookingForm({preset = null}) {
   );
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
+  const dateInputRef = useRef(null);
 
   useEffect(() => {
     fetch('/api/rooms')
@@ -82,10 +83,29 @@ export default function BookingForm({preset = null}) {
       </label>
 
       <label className="form-field">
-        <span className="form-label">
-          Ngày <span className="form-date-hint">({formatDateVN(form.date)})</span>
-        </span>
-        <input className="form-control" type="date" {...field('date')} />
+        <span className="form-label">Ngày</span>
+        <div
+          className="form-control date-field-display"
+          onClick={() => {
+            if (dateInputRef.current && typeof dateInputRef.current.showPicker === 'function') {
+              try {
+                dateInputRef.current.showPicker();
+              } catch {
+                dateInputRef.current.focus();
+              }
+            }
+          }}
+        >
+          <span>{formatDateVN(form.date)}</span>
+          <span className="date-field-icon" aria-hidden="true">📅</span>
+          <input
+            ref={dateInputRef}
+            className="date-picker-input"
+            type="date"
+            aria-label="Chọn ngày đặt phòng"
+            {...field('date')}
+          />
+        </div>
       </label>
 
       <div className="form-row-two">
